@@ -1,0 +1,917 @@
+{
+  "name": "Scraping followers list",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://v1.rocketapi.io/instagram/user/get_followers",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Token 0v3RAn_NLw4doDpq39KqIQ"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "id",
+              "value": "={{ $json.user_id }}"
+            },
+            {
+              "name": "count",
+              "value": "=50"
+            },
+            {
+              "name": "max_id",
+              "value": "={{ $json.max_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a14c5ffc-1b46-49d8-90bf-a0f4b1884402",
+      "name": "Get Followers",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        520,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "followers",
+              "value": "={{ $json.response.body.users }}"
+            },
+            {
+              "name": "next_max_id",
+              "value": "={{ $json.response.body.next_max_id || null }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fdad1449-17e7-4c2a-8934-5f2bfd5ba91e",
+      "name": "Extract Next ID",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        680,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.next_max_id }}",
+              "operation": "isNotEmpty"
+            }
+          ]
+        }
+      },
+      "id": "8857db27-6da9-4424-a096-0196303abe9a",
+      "name": "Check Next Page",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        860,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "user_id",
+              "value": "={{ $('Update record').item.json.fields.user_id }}"
+            },
+            {
+              "name": "count",
+              "value": "=50"
+            },
+            {
+              "name": "max_id",
+              "value": "={{ $json[\"next_max_id\"] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "55a06092-00a0-4741-a262-7c9ecb9f251a",
+      "name": "Set Next Page",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "response.body.users",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        520,
+        60
+      ],
+      "id": "520f3442-b033-40e1-ab9a-bc92ba97f403",
+      "name": "Split Out1"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "apptOy2YBFXbnuL9C",
+          "mode": "list",
+          "cachedResultName": "Mass Account Management (Final)",
+          "cachedResultUrl": "https://airtable.com/apptOy2YBFXbnuL9C"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbllQzpezvdeI7h3n",
+          "mode": "list",
+          "cachedResultName": "IG Pages (Scraping)",
+          "cachedResultUrl": "https://airtable.com/apptOy2YBFXbnuL9C/tbllQzpezvdeI7h3n"
+        },
+        "filterByFormula": "NOT({Scraped?})",
+        "returnAll": false,
+        "limit": 1,
+        "options": {
+          "view": {
+            "__rl": true,
+            "value": "viwlok5TtxUcTRAd1",
+            "mode": "list",
+            "cachedResultName": "IG Pages (to scrape)",
+            "cachedResultUrl": "https://airtable.com/apptOy2YBFXbnuL9C/tbllQzpezvdeI7h3n/viwlok5TtxUcTRAd1"
+          }
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        -100,
+        100
+      ],
+      "id": "782c9990-4b06-429c-9c38-e7eae90ecd5f",
+      "name": "Airtable2",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "iwiLoTkalPaYOvhm",
+          "name": "Airtable Personal Access Token mass accounts"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2b7bd0e9-bab9-4025-b83b-acced5c9628d",
+              "name": "user_id",
+              "value": "={{ $json.fields.user_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        320,
+        220
+      ],
+      "id": "ef8638f8-bfee-4766-99a1-3ae1e1f4b85d",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5996e827-121b-4860-8081-61f553a09930",
+              "leftValue": "={{ $json.is_private }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        700,
+        60
+      ],
+      "id": "9fac0ea1-1c89-453e-8428-931d63b126b5",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f3be746c-1ff4-460a-ac0f-e72ab5c61ef8",
+              "leftValue": "={{ $json.response.body.user.follower_count }}",
+              "rightValue": 1000,
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            },
+            {
+              "id": "2ac9afc7-7886-489f-961f-60b6edc3fc10",
+              "leftValue": "={{ $json.response.body.user.following_count }}",
+              "rightValue": 1000,
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        -40
+      ],
+      "id": "5cb357c5-d605-4b67-9237-c11ab38254d3",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-nano",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1-NANO"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You're helping filter Instagram profiles. Here's one:\n\n{\n  \"username\": \"{{ $json.response.body.user.username }}\",\n  \"fullName\": \"{{ $json.response.body.user.full_name }}\",\n  \"biography\": \"{{ $json.response.body.user.biography }}\",\n  \"followersCount\": {{ $json.response.body.user.follower_count }},\n  \"followsCount\": {{ $json.response.body.user.following_count }},\n  \"isBusinessAccount\": {{ $json.response.body.user.is_business }},\n  \"joinedRecently\": {{ $json.response.body.user.is_new_to_instagram }},\n  \"highlightReelCount\": {{ $json.response.body.user.latest_reel_media }},\n  \"private\": {{ $json.response.body.user.is_private }}\n}\n\nAnswer:\n- Is this a personal profile (not a business, agency, meme, or brand)?\n- Is the user likely male?\n- Is the user likely from the U.S.?\n\nRespond in **valid JSON only**:\n{\n  \"personal\": true/false,\n  \"male\": true/false,\n  \"us_based\": true/false\n  \"username\": {{ $json.response.body.user.username }}\n  \"id\": {{ $json.response.body.user.id }}\n}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        1320,
+        120
+      ],
+      "id": "007abb3c-7f9b-46c6-b5e6-b29a0587470d",
+      "name": "OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "pz0ZfYF20eKJSRCY",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3d0fb046-2fbc-4478-95e3-32ceeed2a0d9",
+              "leftValue": "={{ $json.personal }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "eab56468-05c1-4220-9099-64fb76d5aa23",
+              "leftValue": "={{ $json.male }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "78084bdd-f41a-452c-a38f-a10c47f8d6b0",
+              "leftValue": "={{ $json.us_based }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1760,
+        120
+      ],
+      "id": "4968088e-e023-448f-97e5-061b4c8c6cc1",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(item => {\n  const content = item.json.message.content;\n  try {\n    const parsed = JSON.parse(content);\n    return { json: parsed };\n  } catch (err) {\n    return { json: { error: \"Invalid JSON in content\", raw: content } };\n  }\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1620,
+        120
+      ],
+      "id": "8a59fb79-b220-4069-a3cd-523ce6c56ae0",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://v1.rocketapi.io/instagram/user/get_info_by_id",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Token 0v3RAn_NLw4doDpq39KqIQ"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "id",
+              "value": "={{ $json.id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        940,
+        -40
+      ],
+      "id": "c53de281-302b-47d6-8d71-1792fdd4f673",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "apptOy2YBFXbnuL9C",
+          "mode": "list",
+          "cachedResultName": "Mass Account Management (Final)",
+          "cachedResultUrl": "https://airtable.com/apptOy2YBFXbnuL9C"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblaagfzJhTM8RYmd",
+          "mode": "list",
+          "cachedResultName": "Scraped",
+          "cachedResultUrl": "https://airtable.com/apptOy2YBFXbnuL9C/tblaagfzJhTM8RYmd"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Username": "=@{{ $json.username }}",
+            "IG Page": "={{ $('Airtable2').item.json.username }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Username",
+              "displayName": "Username",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "IG Page",
+              "displayName": "IG Page",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        2020,
+        100
+      ],
+      "id": "cd135c04-18d1-4000-b184-3670201fddc9",
+      "name": "Create a record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "iwiLoTkalPaYOvhm",
+          "name": "Airtable Personal Access Token mass accounts"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://v1.rocketapi.io/instagram/user/get_web_profile_info",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Token 0v3RAn_NLw4doDpq39KqIQ"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "username",
+              "value": "={{ $json.username }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0de3ed99-cb35-4a0a-b9ca-a7405788e694",
+      "name": "Get Followers1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        40,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "apptOy2YBFXbnuL9C",
+          "mode": "list",
+          "cachedResultName": "Mass Account Management (Final)",
+          "cachedResultUrl": "https://airtable.com/apptOy2YBFXbnuL9C"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbllQzpezvdeI7h3n",
+          "mode": "list",
+          "cachedResultName": "IG Pages (Scraping)",
+          "cachedResultUrl": "https://airtable.com/apptOy2YBFXbnuL9C/tbllQzpezvdeI7h3n"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Scraped?": true,
+            "username": "={{ $json.response.body.data.user.username }}",
+            "user_id": "={{ $json.response.body.data.user.id }}"
+          },
+          "matchingColumns": [
+            "username"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "username",
+              "displayName": "username",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Page Link",
+              "displayName": "Page Link",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Location",
+              "displayName": "Location",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "UK",
+                  "value": "UK"
+                },
+                {
+                  "name": "US",
+                  "value": "US"
+                },
+                {
+                  "name": "Texas",
+                  "value": "Texas"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Niche",
+              "displayName": "Niche",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Finance",
+                  "value": "Finance"
+                },
+                {
+                  "name": "Military",
+                  "value": "Military"
+                },
+                {
+                  "name": "Sports",
+                  "value": "Sports"
+                },
+                {
+                  "name": "Politics",
+                  "value": "Politics"
+                },
+                {
+                  "name": "Trucks",
+                  "value": "Trucks"
+                },
+                {
+                  "name": "Memes",
+                  "value": "Memes"
+                },
+                {
+                  "name": "Football",
+                  "value": "Football"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Scraped?",
+              "displayName": "Scraped?",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "user_id",
+              "displayName": "user_id",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Used",
+              "displayName": "Used",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        180,
+        100
+      ],
+      "id": "05995570-c897-4dba-a467-d214970a6695",
+      "name": "Update record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "iwiLoTkalPaYOvhm",
+          "name": "Airtable Personal Access Token mass accounts"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 3,
+              "triggerAtMinute": 30
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -240,
+        220
+      ],
+      "id": "f177744c-e945-48cf-8900-f05aabccb53c",
+      "name": "Schedule Trigger"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get Followers": {
+      "main": [
+        [
+          {
+            "node": "Extract Next ID",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Split Out1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Next ID": {
+      "main": [
+        [
+          {
+            "node": "Check Next Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Next Page": {
+      "main": [
+        [
+          {
+            "node": "Set Next Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Next Page": {
+      "main": [
+        [
+          {
+            "node": "Get Followers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out1": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Airtable2": {
+      "main": [
+        [
+          {
+            "node": "Get Followers1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Get Followers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Create a record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Followers1": {
+      "main": [
+        [
+          {
+            "node": "Update record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update record": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Airtable2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "6ea23ec2-cae2-4559-9d5b-0fe7f9b5f18c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9a6a1f34a6359a65a4195214db635d2afc6f4fd0f099fedeb19e0a665a8d6e01"
+  },
+  "id": "j9Jf5zgsWkGrZZYZ",
+  "tags": []
+}
